@@ -1,9 +1,8 @@
-import { execSync } from "child_process";
+import { gitLastModified } from './git-dates.mjs';
 
 export function remarkModifiedTime() {
   return function (tree, file) {
-    const filepath = file.history[0];
-    const result = execSync(`git log -1 --pretty="format:%cI" "${filepath}"`);
-    file.data.astro.frontmatter.lastModified = result.toString();
+    const lastModified = gitLastModified(file.history[0]);
+    if (lastModified) file.data.astro.frontmatter.lastModified = lastModified;
   };
 }

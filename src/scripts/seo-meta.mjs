@@ -1,7 +1,7 @@
 // sitemap 生成用に、記事ファイルから SEO まわりの情報を集める（astro.config.mjs から使う）
-import { execSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gitLastModified } from './git-dates.mjs';
 
 const POSTS_DIR = 'src/pages/posts';
 
@@ -17,15 +17,6 @@ const parseTags = (fm) => {
     return JSON.parse(raw.replace(/'/g, '"'));
   } catch {
     return [];
-  }
-};
-
-const gitLastModified = (file) => {
-  try {
-    const out = execSync(`git log -1 --pretty=format:%cI -- "${file}"`, { encoding: 'utf8' }).trim();
-    return out || undefined;
-  } catch {
-    return undefined;
   }
 };
 
