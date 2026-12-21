@@ -107,6 +107,7 @@ image:
     url: 'https://docs.astro.build/assets/rose.webp'
     alt: 'ピンク色に輝く暗い背景に浮かぶAstroのロゴ。'
 tags: ${tagsJson}
+index: false # true にすると検索エンジンに載せる（sitemap にも出る）
 ---
 
 `;

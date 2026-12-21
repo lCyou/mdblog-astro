@@ -21,7 +21,7 @@ const jsonLd = [
     mainEntity: {
       '@type': 'ItemList',
       itemListElement: posts
-        .filter((post) => !post.noindex)
+        .filter((post) => post.indexable)
         .map((post, i) => ({
         '@type': 'ListItem',
         position: i + 1,

@@ -5,7 +5,7 @@ import { gitLastModified } from './git-dates.mjs';
 
 const POSTS_DIR = 'src/pages/posts';
 
-/** 記事が何本以上あればタグページをインデックスさせるか */
+/** 検索エンジンに載せる記事が何本以上あればタグページをインデックスさせるか */
 export const MIN_POSTS_FOR_TAG_INDEX = 2;
 
 const frontmatterOf = (source) => source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
@@ -28,22 +28,23 @@ export function collectSeoMeta() {
       const fm = frontmatterOf(readFileSync(file, 'utf8'));
       return {
         path: `/posts/${f.replace(/\.md$/, '')}/`,
-        noindex: /^noindex:\s*true\s*$/m.test(fm),
+        // 既定は載せず、index: true の記事だけ載せる（src/utils/posts.ts の isIndexable と揃える）
+        indexable: /^index:\s*true\s*(#.*)?$/m.test(fm) && !/^noindex:\s*true\s*(#.*)?$/m.test(fm),
         tags: parseTags(fm),
         lastmod: gitLastModified(file),
       };
     });
 
-  const indexed = posts.filter((p) => !p.noindex);
+  // 検索エンジンに載せる記事の本数をタグごとに数える（載せる記事が 0 本のタグも 0 として残す）
   const tagCounts = new Map();
-  for (const post of indexed) {
-    for (const tag of post.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  for (const post of posts) {
+    for (const tag of post.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + (post.indexable ? 1 : 0));
   }
 
   return {
     /** sitemap に載せないパス */
     excluded: new Set([
-      ...posts.filter((p) => p.noindex).map((p) => p.path),
+      ...posts.filter((p) => !p.indexable).map((p) => p.path),
       ...[...tagCounts.keys()]
         .filter((tag) => tagCounts.get(tag) < MIN_POSTS_FOR_TAG_INDEX)
         .map((tag) => `/tags/${tag}/`),

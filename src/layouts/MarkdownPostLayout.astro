@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getNeighbors, slugToHash, toDateString } from '@/utils/posts';
+import { getNeighbors, isIndexable, slugToHash, toDateString } from '@/utils/posts';
 import { siteConfig } from '@/data/seo';
 
 import dayjs from 'dayjs';
@@ -25,6 +25,7 @@ const { frontmatter, headings = [] } = Astro.props as {
     tags: string[];
     minutesRead?: string;
     lastModified?: string;
+    index?: boolean;
     noindex?: boolean;
   };
   headings?: Heading[];
@@ -88,7 +89,7 @@ const jsonLd = [
   status={{ path: `~/blog/posts/${slug}.md`, branch: `main@${hash}`, info: ['markdown'] }}
   article={{ publishedTime: published, modifiedTime: modified, tags }}
   jsonLd={jsonLd}
-  noindex={frontmatter.noindex === true}
+  noindex={!isIndexable(frontmatter)}
 >
   {ogImage && <meta slot="head" data-pagefind-meta="image[content]" content={ogImage} />}
 
