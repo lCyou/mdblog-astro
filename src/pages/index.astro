@@ -29,7 +29,7 @@ const jsonLd = [
     url: `${siteConfig.url}/`,
     author: { '@type': 'Person', name: siteConfig.author, url: `${siteConfig.url}/about/` },
     blogPost: posts
-      .filter((post) => !post.noindex)
+      .filter((post) => post.indexable)
       .slice(0, 10)
       .map((post) => ({
       '@type': 'BlogPosting',

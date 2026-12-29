@@ -92,6 +92,7 @@ The site is served via Cloudflare Pages using Astro's Cloudflare adapter, and in
 - **Light / dark theme** – Solarized Light and a dark variant, toggled without flash on load
 - **Responsive design** – mobile-friendly layout with a bottom navigation bar on small screens
 - **SEO** – Open Graph, Twitter Card, canonical URLs, and per-page metadata via `astro-seo`
+- **Opt-in search indexing** – posts are `noindex` and left out of the sitemap by default; add `index: true` to a post's frontmatter to let search engines index it. `noindex: true` still hides a post from search and RSS (e.g. test posts). Tag pages are indexed only when at least two indexable posts use the tag. RSS and on-site search include every post regardless of `index`
 - **Post scaffolding CLI** – run `pnpm post` to interactively create a new post with the correct filename and frontmatter template
 
 ## Commands

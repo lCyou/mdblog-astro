@@ -14,8 +14,8 @@ export function getStaticPaths() {
 
 const { tag } = Astro.params;
 const { posts } = Astro.props as { posts: Post[] };
-// 記事が少ないタグページは中身が薄いので、リンクはたどらせつつ検索結果には出さない
-const noindex = posts.filter((post) => !post.noindex).length < MIN_POSTS_FOR_TAG_INDEX;
+// 検索エンジンに載せる記事が少ないタグページは中身が薄いので、リンクはたどらせつつ検索結果には出さない
+const noindex = posts.filter((post) => post.indexable).length < MIN_POSTS_FOR_TAG_INDEX;
 
 const jsonLd = {
   '@context': 'https://schema.org',

@@ -8,7 +8,9 @@ export interface PostFrontmatter {
   tags: string[];
   minutesRead?: string;
   lastModified?: string;
-  /** true なら検索エンジンに載せない（テスト記事など） */
+  /** true の記事だけ検索エンジンに載せる。書いていない記事は noindex になる */
+  index?: boolean;
+  /** true なら検索エンジンにも RSS にも載せない（テスト記事など）。index より優先する */
   noindex?: boolean;
 }
 
@@ -22,6 +24,9 @@ export interface Post {
   date: string; // YYYY-MM-DD
   tags: string[];
   minutesRead?: string;
+  /** 検索エンジンに載せる記事か（frontmatter で index: true、かつ noindex: true でない） */
+  indexable: boolean;
+  /** frontmatter で noindex: true が付いた記事（RSS からも外す） */
   noindex: boolean;
 }
 
@@ -33,6 +38,9 @@ export const toDateString = (value: string | Date) => {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? String(value).slice(0, 10) : d.toISOString().slice(0, 10);
 };
+
+/** 記事を検索エンジンに載せるか。既定は載せず、index: true の記事だけ載せる（src/scripts/seo-meta.mjs と揃える） */
+export const isIndexable = (fm: Pick<PostFrontmatter, 'index' | 'noindex'>) => fm.index === true && fm.noindex !== true;
 
 /** 全記事を新しい順に返す */
 export function getPosts(): Post[] {
@@ -49,6 +57,7 @@ export function getPosts(): Post[] {
         date: toDateString(fm.pubDate),
         tags: fm.tags ?? [],
         minutesRead: fm.minutesRead,
+        indexable: isIndexable(fm),
         noindex: fm.noindex === true,
       };
     })
@@ -86,7 +95,7 @@ export function getNeighbors(slug: string) {
   return { prev: posts[i + 1], next: posts[i - 1] };
 }
 
-/** 記事がこの本数未満のタグページは noindex にする（src/scripts/seo-meta.mjs と揃える） */
+/** 検索エンジンに載せる記事がこの本数未満のタグページは noindex にする（src/scripts/seo-meta.mjs と揃える） */
 export const MIN_POSTS_FOR_TAG_INDEX = 2;
 
 /** カテゴリー（tech / poem / essay）として扱うタグ */
